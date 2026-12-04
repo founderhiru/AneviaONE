@@ -27,6 +27,9 @@ import { AUTH_ROUTE, authHref } from '../navigation/authRoutes';
 import { authService } from '../services/auth/authService';
 import { renderWithAuth, renderWithProviders } from './testUtils';
 
+jest.mock('../config/signInFlag', () => ({ PHONE_SIGN_IN_ENABLED: true }));
+
+
 jest.mock('../hooks/useSignInMethods', () => ({ useSignInMethods: jest.fn() }));
 const ALL_ON = { email: true, phone: true, google: true, apple: true };
 const { __setAppleAvailableForTests } = require('expo-apple-authentication');

@@ -24,6 +24,9 @@ import { authService } from '../services/auth/authService';
 import type { User } from '../types';
 import { renderWithAuth } from './testUtils';
 
+jest.mock('../config/signInFlag', () => ({ PHONE_SIGN_IN_ENABLED: true }));
+
+
 const { __clearSecureStoreForTests } = require('expo-secure-store');
 const { __setAppleAvailableForTests } = require('expo-apple-authentication');
 

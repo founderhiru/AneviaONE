@@ -8,6 +8,7 @@ import { useSingleFlight } from '../hooks/useSingleFlight';
 import { authService } from '../services/auth/authService';
 import { AuthButton } from './AuthButton';
 import { SIGN_IN_FALLBACK_ERROR } from './AuthScreen';
+import { PHONE_SIGN_IN_ENABLED } from '../config/signInFlag';
 import { PhoneNumberField } from './PhoneNumberField';
 import { SignInDivider, SignInMethodRow } from './SignInMethods';
 
@@ -33,7 +34,7 @@ export function MobileSignInForm() {
   const [digits, setDigits] = useState('');
   const [errorText, setErrorText] = useState<string | undefined>();
   const [pending, setPending] = useState(false);
-  const international = toInternational(digits, country);
+  const international = PHONE_SIGN_IN_ENABLED ? toInternational(digits, country) : undefined;
 
   function handleContinue() {
     return singleFlight(async () => {
@@ -60,9 +61,17 @@ export function MobileSignInForm() {
 
   return (
     <View style={styles.form} testID="mobile-sign-in-form">
-      <Text style={styles.label} accessibilityRole="header">
-        Log in or sign up
-      </Text>
+      <View style={styles.heading}>
+        <Text style={styles.label} accessibilityRole="header">
+          Log in or sign up
+        </Text>
+        {PHONE_SIGN_IN_ENABLED ? null : (
+          <View style={styles.tag} testID="phone-coming-soon">
+            <Text style={styles.tagText}>Coming soon</Text>
+          </View>
+        )}
+      </View>
+      <View pointerEvents={PHONE_SIGN_IN_ENABLED ? 'auto' : 'none'} style={PHONE_SIGN_IN_ENABLED ? undefined : styles.disabled} accessibilityState={{ disabled: !PHONE_SIGN_IN_ENABLED }}>
       <PhoneNumberField
         country={country}
         onCountryChange={(next) => {
@@ -77,12 +86,13 @@ export function MobileSignInForm() {
         hasError={Boolean(errorText)}
         onSubmit={international ? handleContinue : undefined}
       />
+      </View>
       {errorText ? (
         <Text style={styles.error} accessibilityRole="alert" accessibilityLiveRegion="polite" testID="auth-error">
           {errorText}
         </Text>
       ) : null}
-      <AuthButton variant="emerald" label="Continue" onPress={handleContinue} loading={pending} disabled={!international} testID="send-otp" />
+      {PHONE_SIGN_IN_ENABLED ? <AuthButton variant="emerald" label="Continue" onPress={handleContinue} loading={pending} disabled={!international} testID="send-otp" /> : null}
       <SignInDivider surface="sheet" />
       <SignInMethodRow surface="sheet" />
     </View>
@@ -91,6 +101,10 @@ export function MobileSignInForm() {
 
 const styles = StyleSheet.create({
   form: { gap: 10 },
+  heading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  disabled: { opacity: 0.45 },
+  tag: { backgroundColor: '#E6F2EC', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 },
+  tagText: { ...BRAND_TYPE.fine, fontSize: 12, color: SHEET.emerald, fontWeight: '600' },
   label: { ...BRAND_TYPE.button, fontSize: 15, color: SHEET.ink },
   error: { ...BRAND_TYPE.fine, fontSize: 14, color: '#B42318' },
 });
