@@ -171,6 +171,8 @@ describe('Home (V2)', () => {
     await waitFor(() => expect(screen.getByTestId('today-reports')).toBeTruthy());
     await fireEvent.press(screen.getByTestId('home-tile-family'));
     expect(router.push).toHaveBeenCalledWith('/family');
+    await fireEvent.press(screen.getByTestId('home-tile-connected'));
+    expect(router.push).toHaveBeenCalledWith('/connected');
     await fireEvent.press(screen.getByTestId('home-tile-timeline'));
     expect(router.push).toHaveBeenCalledWith('/timeline');
     await fireEvent.press(screen.getByTestId('home-open-me'));

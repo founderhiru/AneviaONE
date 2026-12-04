@@ -7,6 +7,7 @@ import { AiConsentCard, Avatar, Card, ProcessingState, READING_COPY, readingStep
 import { ChangeSummaryCard, CheckCard } from './HomeV2UI';
 import { isDemoMode } from '../../config/appMode';
 import { wordmarkParts } from '../../config/brand';
+import { CONNECTED_HEALTH_ENABLED } from '../../config/connectedFlag';
 import { VISUAL_V2_ENABLED } from '../../config/visualFlag';
 import { VAULT_ENABLED } from '../../config/vaultFlag';
 import { useTheme } from '../../design/theme';
@@ -248,6 +249,9 @@ export function HomeNav() {
           <SmallTile icon="time-outline" title="Health Timeline" detail="Results over time" onPress={() => go('/timeline')} testID="home-tile-timeline" />
           <SmallTile icon="medkit-outline" title="My Medicines" detail="Your medicine list" onPress={() => go('/medications')} testID="home-tile-medicines" />
           <SmallTile icon="people-outline" title="My Family" detail={people.length > 1 ? plural(people.length, 'person', 'people') : 'Add a relative'} onPress={() => go('/family')} testID="home-tile-family" />
+          {CONNECTED_HEALTH_ENABLED ? (
+            <SmallTile icon="watch-outline" title="Connected Health" detail="Your health sources" onPress={() => go('/connected')} testID="home-tile-connected" wide />
+          ) : null}
         </View>
       ) : (
         <View style={{ flexDirection: 'row', gap: theme.spacing.sm }}>
@@ -306,7 +310,7 @@ export function greetingFor(now: Date): string {
 }
 
 /** Visual V2: a compact door to one area, two to a row. */
-function SmallTile({ icon, title, detail, onPress, testID }: { icon: IconName; title: string; detail: string; onPress: () => void; testID: string }) {
+function SmallTile({ icon, title, detail, onPress, testID, wide = false }: { icon: IconName; title: string; detail: string; onPress: () => void; testID: string; wide?: boolean }) {
   const theme = useTheme();
   return (
     <Pressable
@@ -314,7 +318,7 @@ function SmallTile({ icon, title, detail, onPress, testID }: { icon: IconName; t
       accessibilityRole="button"
       accessibilityLabel={`${title}. ${detail}`}
       testID={testID}
-      style={{ width: '48.5%', minHeight: 124, padding: theme.spacing.md, gap: 6, backgroundColor: theme.colors.surface, borderColor: theme.colors.border, borderWidth: 1, borderRadius: theme.radius.lg }}
+      style={{ width: wide ? '100%' : '48.5%', minHeight: 124, padding: theme.spacing.md, gap: 6, backgroundColor: theme.colors.surface, borderColor: theme.colors.border, borderWidth: 1, borderRadius: theme.radius.lg }}
     >
       <View style={{ width: 40, height: 40, borderRadius: theme.radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.accentSubtle }}>
         <Ionicons name={icon} size={22} color={theme.colors.brandPrimary} />
