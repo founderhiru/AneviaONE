@@ -73,9 +73,8 @@ describe('shared FAQ content', () => {
     expect(entries[0].question).toBe(`What is ${BRAND.productName}?`);
   });
 
-  it('carries no "not yet" or "partly" labels, so the Help screen shows only what the app does', () => {
+  it('carries no placeholder wording, so the Help screen shows only what the app does', () => {
     for (const entry of mobileFaq()) {
-      expect(entry.statusLabel).toBeUndefined();
       expect(entry.answer.join(' ')).not.toMatch(/not available yet|launching on iPhone|coming soon/i);
     }
   });

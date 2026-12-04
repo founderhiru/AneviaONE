@@ -38,21 +38,12 @@ export type FaqCategory = {
   label: string;
 };
 
-/**
- * `planned`  — on the roadmap, not in the current version.
- * `partial`  — some of it works today; the answer says exactly which part.
- * `preview`  — a preview screen exists, but the real service isn't live.
- * Omit when the answer describes something that is true today.
- */
-export type FaqStatus = 'planned' | 'partial' | 'preview';
-
 export type FaqEntry = {
   id: string;
   category: FaqCategoryId;
   question: string;
   /** Short paragraphs. May contain the `{product}` token. */
   answer: string[];
-  status?: FaqStatus;
   webVisible: boolean;
   mobileVisible: boolean;
   /** Global order. Web sorts within each category; mobile shows a flat list. */
@@ -69,12 +60,6 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
   { id: 'account-data', label: 'Account & data' },
   { id: 'getting-started', label: 'Getting started' },
 ];
-
-export const FAQ_STATUS_LABELS: Record<FaqStatus, string> = {
-  planned: 'Not yet available',
-  partial: 'Partly available',
-  preview: 'Preview only',
-};
 
 export const FAQ_ENTRIES: FaqEntry[] = [
   // ── About ────────────────────────────────────────────────────────────────
@@ -434,7 +419,6 @@ export function withProduct(text: string, productName: string): string {
 export type ResolvedFaqEntry = Omit<FaqEntry, 'question' | 'answer'> & {
   question: string;
   answer: string[];
-  statusLabel?: string;
 };
 
 /** Entries for one platform, in sortOrder, with the brand name filled in. */
@@ -446,7 +430,6 @@ export function faqForPlatform(platform: 'web' | 'mobile', productName: string):
       ...e,
       question: withProduct(e.question, productName),
       answer: e.answer.map((p) => withProduct(p, productName)),
-      statusLabel: e.status ? FAQ_STATUS_LABELS[e.status] : undefined,
     }));
 }
 

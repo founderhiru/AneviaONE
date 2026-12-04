@@ -3,7 +3,7 @@ import { AccessibilityInfo, LayoutAnimation, Pressable, Text, View } from 'react
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 
-import { Card, ScreenContainer, ScreenHeader, StatusBadge } from '../../components';
+import { Card, ScreenContainer, ScreenHeader } from '../../components';
 import { BRAND } from '../../config/brand';
 import { FAQ_TOPICS, isFaqTopic, mobileFaq, type ResolvedFaqEntry } from '../../config/faq';
 import { useTheme } from '../../design/theme';
@@ -92,9 +92,6 @@ function FaqRow({ entry, open, onToggle }: { entry: ResolvedFaqEntry; open: bool
       >
         <View style={{ flex: 1, gap: 6 }}>
           <Text style={[theme.typography.labelLarge, { color: theme.colors.textPrimary }]}>{entry.question}</Text>
-          {entry.statusLabel ? (
-            <StatusBadge label={entry.statusLabel} tone={entry.status === 'partial' ? 'accent' : 'neutral'} />
-          ) : null}
         </View>
         <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={20} color={theme.colors.accent} />
       </Pressable>
