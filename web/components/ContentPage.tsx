@@ -227,6 +227,11 @@ function BlockView({ block }: { block: Block }) {
               ) : (
                 <p className="contact__soon">Contact us through this website.</p>
               )}
+              {LINKS.whatsappNumber ? (
+                <a className="contact__mail" href={`https://wa.me/${LINKS.whatsappNumber.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer">
+                  Chat on WhatsApp
+                </a>
+              ) : null}
               <p className="fine">
                 Questions, feedback, press or partnerships. Please do not email health records or other personal health
                 information.
