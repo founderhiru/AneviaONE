@@ -68,9 +68,6 @@ export default function FaqPage() {
                       <summary className="faq__q">
                         <span className="faq__q-text">
                           <span>{e.question}</span>
-                          {e.statusLabel ? (
-                            <span className={`faqx__status faqx__status--${e.status}`}>{e.statusLabel}</span>
-                          ) : null}
                         </span>
                         <Icon name="chevron" size={22} className="faq__chev" />
                       </summary>

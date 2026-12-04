@@ -1,6 +1,6 @@
 import { BRAND } from '@/lib/config';
 import { FAQ_ENTRIES, faqCategories, withProduct, type FaqCategoryId, type FaqEntry } from '../../shared/faq';
-import { WEB_FAQ_OVERRIDES, WEB_ONLY_FAQ, WEB_STATUS_LABELS, type WebFaqStatus } from './faq-web';
+import { WEB_FAQ_OVERRIDES, WEB_ONLY_FAQ } from './faq-web';
 
 /**
  * Website view of the FAQ. The base is the shared FAQ (shared/faq.ts — also
@@ -8,19 +8,15 @@ import { WEB_FAQ_OVERRIDES, WEB_ONLY_FAQ, WEB_STATUS_LABELS, type WebFaqStatus }
  * wording, statuses and entries come from ./faq-web and are layered on top, so
  * nothing the website says can change what the app shows.
  */
-export type ResolvedFaqEntry = Omit<FaqEntry, 'question' | 'answer' | 'status'> & {
+export type ResolvedFaqEntry = Omit<FaqEntry, 'question' | 'answer'> & {
   question: string;
   answer: string[];
-  status?: WebFaqStatus;
-  statusLabel?: string;
 };
 
 function webEntries(): ResolvedFaqEntry[] {
   const shared = FAQ_ENTRIES.filter((e) => e.webVisible).map((e) => {
     const o = WEB_FAQ_OVERRIDES[e.id];
-    // Shared statuses map one-to-one onto the website's; 'planned' keeps its meaning.
-    const status: WebFaqStatus | undefined = o?.status ?? e.status;
-    return { ...e, answer: o?.answer ?? e.answer, status };
+    return { ...e, answer: o?.answer ?? e.answer };
   });
   return [...shared, ...WEB_ONLY_FAQ]
     .sort((a, b) => a.sortOrder - b.sortOrder)
@@ -28,7 +24,6 @@ function webEntries(): ResolvedFaqEntry[] {
       ...e,
       question: withProduct(e.question, BRAND.name),
       answer: e.answer.map((p) => withProduct(p, BRAND.name)),
-      statusLabel: e.status ? WEB_STATUS_LABELS[e.status] : undefined,
     }));
 }
 

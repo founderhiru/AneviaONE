@@ -1,7 +1,7 @@
 import React from 'react';
 import { Text } from 'react-native';
 
-import { Button, Card, ScreenContainer, ScreenHeader, StatusBadge } from '../../components';
+import { Button, Card, ScreenContainer, ScreenHeader } from '../../components';
 import { PRODUCT_TERMS } from '../../config/brand';
 import { useTheme } from '../../design/theme';
 
@@ -16,7 +16,6 @@ export default function DoctorBriefScreen() {
   return (
     <ScreenContainer>
       <ScreenHeader title={PRODUCT_TERMS.doctorBrief} />
-      <StatusBadge label="Preview" tone="accent" />
       <Text style={[theme.typography.bodyMedium, { color: theme.colors.textSecondary }]}>
         A concise summary of your health history that you can review before sharing.
       </Text>
