@@ -73,12 +73,12 @@ describe('Home: reports that need a look (nothing is lost by the new layout)', (
     expect(screen.queryByTestId('home-verify')).toBeNull();
   });
 
-  it('shows the review card and a "Reports to verify" tile for a held report, and opens the verify list', async () => {
-    jest.spyOn(documentsService, 'listDocuments').mockResolvedValue([doc({ heldForReviewCount: 2 })]);
+  it('shows the review card for several held reports, and opens the verify list', async () => {
+    jest.spyOn(documentsService, 'listDocuments').mockResolvedValue([doc({ heldForReviewCount: 2 }), doc({ id: 'd2', heldForReviewCount: 1 })]);
     await renderWithAuth(<HomeNav />);
     expect(await screen.findByTestId('home-check-card')).toBeTruthy();
     expect(screen.getByText(/pages that were hard to read/)).toBeTruthy();
-    await fireEvent.press(screen.getByTestId('summary-review'));
+    await fireEvent.press(screen.getByTestId('home-check-card'));
     expect(router.push).toHaveBeenLastCalledWith({ pathname: '/documents', params: { filter: 'verify' } });
   });
 

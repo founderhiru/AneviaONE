@@ -3,12 +3,10 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect, type Href } from 'expo-router';
 
-import { AiConsentCard, Avatar, Card, LoadingState, ProcessingState, READING_COPY, readingSteps, ScreenContainer } from '../index';
+import { AiConsentCard, Avatar, Card, ProcessingState, READING_COPY, readingSteps, ScreenContainer } from '../index';
 import { ChangeSummaryCard, CheckCard } from './HomeV2UI';
-import { SummaryTiles } from './WhatChangedUI';
 import { isDemoMode } from '../../config/appMode';
 import { wordmarkParts } from '../../config/brand';
-import { CONNECTED_HEALTH_ENABLED } from '../../config/connectedFlag';
 import { VISUAL_V2_ENABLED } from '../../config/visualFlag';
 import { VAULT_ENABLED } from '../../config/vaultFlag';
 import { useTheme } from '../../design/theme';
@@ -100,8 +98,9 @@ export function HomeNav() {
   const counts = homeCounts(documents ?? [], results ?? []);
   const reviewDocs = (documents ?? []).filter((d) => needsReview(d) || couldNotRead(d));
   const heldDocs = (documents ?? []).filter((d) => d.status === 'completed' && needsReview(d));
-  const openReview = () => (reviewDocs.length === 1 ? router.push(`/documents/${reviewDocs[0].id}`) : router.push('/documents'));
-  const openVerify = () => router.push({ pathname: '/documents', params: { filter: 'verify' } });
+  // One report opens straight to it; several open the verify list (the same destination the removed summary tile used).
+  const openReview = () =>
+    reviewDocs.length === 1 ? router.push(`/documents/${reviewDocs[0].id}`) : router.push({ pathname: '/documents', params: { filter: 'verify' } });
   // Reports held under an older identity rule are read again with the current one; confirmed results are kept.
   async function readHeldAgain() {
     if (readingAgain) return;
@@ -239,20 +238,16 @@ export function HomeNav() {
 
       <CheckCard unclear={counts.needsReview} couldNotRead={counts.couldNotRead} onPress={openReview} onReadAgain={heldDocs.length ? readHeldAgain : undefined} readingAgain={readingAgain} />
 
-      {results === null ? <LoadingState label="Loading…" /> : <ChangeSummaryCard comparisons={comparisons} onOpen={() => go('/changes')} />}
-
-      {documents !== null && counts.needsReview > 0 ? (
-        <View testID="home-verify">
-          <SummaryTiles counts={counts} onReports={() => go('/documents')} onResults={() => go('/(tabs)/hub')} onVerify={openVerify} />
-        </View>
-      ) : null}
+      {/* Health insights: only real, comparable changes. Hidden when there are none. */}
+      {results !== null && comparisons.length > 0 ? <ChangeSummaryCard comparisons={comparisons} onOpen={() => go('/changes')} /> : null}
 
       {VISUAL_V2_ENABLED ? (
+        // Four shortcuts, labels only: counts live in the Today card, so they are not repeated here.
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: theme.spacing.sm }} testID="home-tiles">
-          <SmallTile icon="stats-chart-outline" title="My Health" detail={documents ? plural(documents.length, 'report', 'reports') : 'Results and trends'} onPress={() => go('/(tabs)/hub')} testID="home-tile-health" />
-          <SmallTile icon="document-text-outline" title="Documents and Records" detail={VAULT_ENABLED ? plural(files.length, 'file', 'files') : 'Your reports'} onPress={() => go(VAULT_ENABLED ? '/(tabs)/documents' : '/documents')} testID="home-tile-documents" />
-          {CONNECTED_HEALTH_ENABLED ? <SmallTile icon="watch-outline" title="Connected Health" detail="Your health sources" onPress={() => go('/connected')} testID="home-tile-connected" /> : null}
-          <SmallTile icon="people-outline" title="Family Health" detail={people.length > 1 ? plural(people.length, 'person', 'people') : 'Add a relative'} onPress={() => go('/family')} testID="home-tile-family" />
+          <SmallTile icon="document-text-outline" title="Medical Records" detail="Reports and files" onPress={() => go(VAULT_ENABLED ? '/(tabs)/documents' : '/documents')} testID="home-tile-records" />
+          <SmallTile icon="time-outline" title="Health Timeline" detail="Results over time" onPress={() => go('/timeline')} testID="home-tile-timeline" />
+          <SmallTile icon="medkit-outline" title="My Medicines" detail="Your medicine list" onPress={() => go('/medications')} testID="home-tile-medicines" />
+          <SmallTile icon="people-outline" title="My Family" detail={people.length > 1 ? plural(people.length, 'person', 'people') : 'Add a relative'} onPress={() => go('/family')} testID="home-tile-family" />
         </View>
       ) : (
         <View style={{ flexDirection: 'row', gap: theme.spacing.sm }}>

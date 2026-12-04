@@ -164,15 +164,15 @@ describe('Home (V2)', () => {
     expect(greetingFor(new Date(2026, 0, 1, 20))).toBe('Good evening');
   });
 
-  it('shows the brand row, greeting and compact tiles that open real screens — and no score', async () => {
+  it('shows the brand row, greeting and shortcuts that open real screens — and no score', async () => {
     await renderWithAuth(<HomeNav />);
     expect(screen.getByTestId('home-brand-row')).toBeTruthy();
     expect(screen.getByText('Your health, records and insights in one place.')).toBeTruthy();
-    await waitFor(() => expect(screen.getByText('1 report')).toBeTruthy());
+    await waitFor(() => expect(screen.getByTestId('today-reports')).toBeTruthy());
     await fireEvent.press(screen.getByTestId('home-tile-family'));
     expect(router.push).toHaveBeenCalledWith('/family');
-    await fireEvent.press(screen.getByTestId('home-tile-health'));
-    expect(router.push).toHaveBeenCalledWith('/(tabs)/hub');
+    await fireEvent.press(screen.getByTestId('home-tile-timeline'));
+    expect(router.push).toHaveBeenCalledWith('/timeline');
     await fireEvent.press(screen.getByTestId('home-open-me'));
     expect(router.push).toHaveBeenCalledWith('/(tabs)/me');
     expect(screen.queryByText(/score/i)).toBeNull();
