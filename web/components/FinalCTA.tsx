@@ -1,5 +1,5 @@
 import { StoreButtons } from './StoreButtons';
-import { PRIMARY_CTA, STORES_LIVE } from '@/lib/config';
+import { PRIMARY_CTA } from '@/lib/config';
 
 /**
  * Closing call to action (#get-started; older links still land here). The store buttons are the action itself;
@@ -16,7 +16,6 @@ export function FinalCTA() {
         </h2>
         <p className="cta__label">{PRIMARY_CTA.label}</p>
         <StoreButtons tone="light" className="cta__stores" />
-        {!STORES_LIVE ? <p className="fine cta__note">App store links will appear here when the app is released.</p> : null}
       </div>
     </section>
   );

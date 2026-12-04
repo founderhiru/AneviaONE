@@ -168,7 +168,7 @@ export const FAQ_ENTRIES: FaqEntry[] = [
     category: 'health-records',
     question: 'How are my health records stored?',
     answer: [
-      'When you add a report, the original file is uploaded to private storage linked to your account. The database denies access by default and allows it only for the account that owns the record.',
+      'When you add a report, the original file is uploaded to private storage linked to your account, in India (Mumbai region). The database denies access by default and allows it only for the account that owns the record.',
       'Documents never get a public link. When you open an original, the app uses a short-lived link that expires after about a minute.',
     ],
     webVisible: true,
@@ -193,7 +193,7 @@ export const FAQ_ENTRIES: FaqEntry[] = [
     question: 'Can {product} understand my reports?',
     answer: [
       'Yes, with your permission. {product} reads each report and picks out the values, dates, units and the range printed on the report, each linked to the page it came from. It handles blood and urine tests, other lab reports and imaging reports such as X-rays.',
-      'Reading uses a third-party AI service and only runs if you have allowed it (Me → Privacy & Security). If a report appears to belong to someone else, the app declines it.',
+      'Reading uses Claude, an AI service from Anthropic, and only runs if you have allowed it (Me → Privacy & Security). If a report appears to belong to someone else, the app keeps it out of your history and asks you to check it.',
       'AI can make mistakes. Check important results against the original report.',
     ],
     webVisible: true,
@@ -266,7 +266,7 @@ export const FAQ_ENTRIES: FaqEntry[] = [
     category: 'ai',
     question: 'How does AI work in {product}?',
     answer: [
-      'AI is used for one job: reading your reports, to pick out the values, dates and results written on them. It uses a third-party AI service, and only if you have allowed it. Your name, email, phone number and date of birth are not sent, but personal details printed inside a report are not removed.',
+      'AI is used for one job: reading your reports, to pick out the values, dates and results written on them. It uses Claude, an AI service from Anthropic, and only if you have allowed it. Your name, email, phone number and date of birth are not sent, but personal details printed inside a report are not removed.',
       'What your reports say is always shown separately from anything else, with a link to the source so you can check it. The For Doctor summary is built from stored results, without AI.',
       'AI can make mistakes. Nothing in the app is a medical diagnosis or medical advice.',
     ],
@@ -304,7 +304,7 @@ export const FAQ_ENTRIES: FaqEntry[] = [
     question: 'Is my health information private?',
     answer: [
       '{product} is private by design. Each account can see only its own records, and documents are kept in private storage with no public links. Nothing is shared with anyone else unless you choose to: the For Doctor summary is only shown or sent when you tap to do so.',
-      'On your phone, your sign-in session is kept in the device’s secure storage (Keychain on iPhone, Keystore on Android).',
+      'On your iPhone, your sign-in session is kept in the device’s secure storage (Keychain).',
     ],
     webVisible: true,
     mobileVisible: true,
@@ -340,9 +340,8 @@ export const FAQ_ENTRIES: FaqEntry[] = [
     question: 'Can I add reports from WhatsApp or email?',
     answer: [
       'Yes, by sharing. Open the report PDF in WhatsApp, Gmail or Files, tap Share and choose {product}. The app opens and starts adding it.',
-      'A WhatsApp chat connection — sending reports to a {product} number — and forwarding by email are not available.',
+      'The same works from Gmail and Files. {product} does not read messages from WhatsApp, and you add reports by sharing them.',
     ],
-    status: 'partial',
     webVisible: true,
     mobileVisible: true,
     sortOrder: 100,
@@ -375,9 +374,8 @@ export const FAQ_ENTRIES: FaqEntry[] = [
     category: 'account-data',
     question: 'Can I export my data?',
     answer: [
-      'Downloading a copy of everything in your health history is not available yet. You can send a PDF summary of your results from For Doctor, and you can open and share your original reports at any time.',
+      'You can open and share your original reports at any time, and send a PDF summary of your results from For Doctor. A full export of your whole health history is not part of the app today.',
     ],
-    status: 'planned',
     webVisible: true,
     mobileVisible: true,
     sortOrder: 120,
@@ -400,9 +398,8 @@ export const FAQ_ENTRIES: FaqEntry[] = [
     category: 'getting-started',
     question: 'Is {product} available on iPhone and Android?',
     answer: [
-      '{product} is launching on iPhone first, with Android to follow. Official App Store and Google Play links will appear on the {product} website as soon as they are live.',
+      '{product} is built for iPhone and Android. Each store’s download link is published on the {product} website when that app is released there.',
     ],
-    status: 'planned',
     webVisible: true,
     mobileVisible: true,
     sortOrder: 130,
