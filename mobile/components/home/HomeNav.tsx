@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect, type Href } from 'expo-router';
 
@@ -28,8 +28,9 @@ import { CATEGORY_LABEL, type VaultFile } from '../../services/vault/vaultRules'
 import { vaultService } from '../../services/vault/vaultService';
 import type { RecordedObservation, StoredDocument } from '../../types';
 import { NoticesCard } from './NoticesCard';
-import { TodayCard } from './TodayCard';
-import { useAppleHealth } from '../../hooks/useAppleHealth';
+import { HomeSummary } from './HomeSummary';
+
+const APP_LOGO = require('../../assets/icon.png');
 
 type IconName = keyof typeof Ionicons.glyphMap;
 const go = (path: string) => router.push(path as Href);
@@ -53,7 +54,6 @@ export function HomeNav() {
   const [refreshing, setRefreshing] = useState(false);
   const [readingAgain, setReadingAgain] = useState(false);
   const life = useObligations(subjectId);
-  const apple = useAppleHealth(user?.id);
   const [medicineCount, setMedicineCount] = useState<number | null>(null);
   // Reports waiting to be read are read automatically (consent asked once), as on today's Home.
   const autoRead = useAutoRead();
@@ -150,9 +150,7 @@ export function HomeNav() {
         <View style={{ gap: theme.spacing.md }} testID="home-nav">
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }} testID="home-brand-row">
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.accentSubtle }}>
-                <Ionicons name="leaf" size={18} color={theme.colors.brandPrimary} />
-              </View>
+              <Image source={APP_LOGO} style={{ width: 32, height: 32, borderRadius: 16 }} accessibilityIgnoresInvertColors />
               <Text style={[theme.typography.headingSmall, { color: theme.colors.textPrimary }]} accessibilityLabel={WORDMARK.join('')}>
                 {WORDMARK[0]}
                 <Text style={{ color: theme.colors.brandPrimary }}>{WORDMARK[1]}</Text>
@@ -219,14 +217,11 @@ export function HomeNav() {
         </View>
       ) : null}
 
-      <TodayCard
+      <HomeSummary
         reports={documents ? documents.length : null}
         toCheck={counts.needsReview}
         medicines={medicineCount}
-        apple={apple.offered ? { connected: apple.connected, week: apple.week } : null}
-        onReports={() => go(VAULT_ENABLED ? '/(tabs)/documents' : '/documents')}
-        onMedicines={() => go('/medications')}
-        onAppleHealth={() => go('/connected')}
+        onPress={() => go(VAULT_ENABLED ? '/(tabs)/documents' : '/documents')}
       />
 
       {autoRead.showConsent ? (

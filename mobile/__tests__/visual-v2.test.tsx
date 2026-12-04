@@ -168,7 +168,7 @@ describe('Home (V2)', () => {
     await renderWithAuth(<HomeNav />);
     expect(screen.getByTestId('home-brand-row')).toBeTruthy();
     expect(screen.getByText('Your health, records and insights in one place.')).toBeTruthy();
-    await waitFor(() => expect(screen.getByTestId('today-reports')).toBeTruthy());
+    await waitFor(() => expect(screen.getByTestId('home-summary')).toBeTruthy());
     await fireEvent.press(screen.getByTestId('home-tile-family'));
     expect(router.push).toHaveBeenCalledWith('/family');
     await fireEvent.press(screen.getByTestId('home-tile-connected'));
