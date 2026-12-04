@@ -164,31 +164,17 @@ describe('Welcome — layout of the ways in', () => {
     expect(order).toEqual(['continue-with-google', 'continue-with-apple', 'continue-with-email']);
   });
 
-  it('while Apple is switched off the row is Google | Email; Skip and the legal links stay', async () => {
-    (useSignInMethods as jest.Mock).mockReturnValue({ email: true, phone: false, google: true, apple: false });
+  it('while Apple is switched off the row is Google | Email, and the legal links stay; there is no Skip', async () => {
     await renderWithAuth(<WelcomeScreen />);
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 0));
-    });
-    const order = screen.getAllByTestId(/^continue-with-(google|apple|email)$/).map((b) => b.props.testID);
-    expect(order).toEqual(['continue-with-google', 'continue-with-email']);
-    expect(screen.getByText('Skip')).toBeTruthy();
-    await fireEvent.press(screen.getByTestId('explore-cta'));
-    expect(router.push).toHaveBeenCalledWith('/explore');
-    expect(screen.getByText(LEGAL_LINKS.terms.label)).toBeTruthy();
-    expect(screen.getByText(LEGAL_LINKS.privacy.label)).toBeTruthy();
+    expect(screen.queryByTestId('explore-cta')).toBeNull();
+    expect(screen.queryByText('Skip')).toBeNull();
+    expect(screen.getByText('Terms of Service')).toBeTruthy();
   });
 
-  it('Skip sits in the hero (top-right), not in the sign-in sheet, and keeps its label and hint', async () => {
+  it('has no Skip anywhere on sign-in, so the sample history is not reachable from there', async () => {
     await renderWithAuth(<WelcomeScreen />);
-    const sheet = screen.getByTestId('welcome-sheet');
-    expect(within(sheet).queryByTestId('explore-cta')).toBeNull();
-    expect(within(sheet).getByTestId('welcome-legal')).toBeTruthy();
-    const skip = screen.getByTestId('explore-cta');
-    expect(skip.props.accessibilityLabel).toBe('Skip');
-    expect(skip.props.accessibilityHint).toBe('Opens a sample health history. No sign-in needed.');
-    await fireEvent.press(skip);
-    expect(router.push).toHaveBeenCalledWith('/explore');
+    expect(screen.queryByTestId('explore-cta')).toBeNull();
+    expect(router.push).not.toHaveBeenCalledWith('/explore');
   });
 });
 

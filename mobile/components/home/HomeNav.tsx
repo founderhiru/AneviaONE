@@ -29,6 +29,8 @@ import { CATEGORY_LABEL, type VaultFile } from '../../services/vault/vaultRules'
 import { vaultService } from '../../services/vault/vaultService';
 import type { RecordedObservation, StoredDocument } from '../../types';
 import { NoticesCard } from './NoticesCard';
+import { TodayCard } from './TodayCard';
+import { useAppleHealth } from '../../hooks/useAppleHealth';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 const go = (path: string) => router.push(path as Href);
@@ -52,18 +54,22 @@ export function HomeNav() {
   const [refreshing, setRefreshing] = useState(false);
   const [readingAgain, setReadingAgain] = useState(false);
   const life = useObligations(subjectId);
+  const apple = useAppleHealth(user?.id);
+  const [medicineCount, setMedicineCount] = useState<number | null>(null);
   // Reports waiting to be read are read automatically (consent asked once), as on today's Home.
   const autoRead = useAutoRead();
 
   const load = useCallback(async () => {
-    const [r, d, f] = await Promise.all([
+    const [r, d, f, m] = await Promise.all([
       healthService.getRecordedObservations(active?.id ?? null).catch(() => [] as RecordedObservation[]),
       documentsService.listDocuments().catch(() => [] as StoredDocument[]),
       VAULT_ENABLED ? vaultService.list(subjectId).catch(() => [] as VaultFile[]) : Promise.resolve([] as VaultFile[]),
+      healthService.getMedications().then((list) => list.length).catch(() => null as number | null),
     ]);
     setResults(r);
     setDocuments(d);
     setFiles(f);
+    setMedicineCount(m);
   }, [active?.id, subjectId]);
 
   useEffect(() => {
@@ -212,6 +218,16 @@ export function HomeNav() {
           ) : null}
         </View>
       ) : null}
+
+      <TodayCard
+        reports={documents ? documents.length : null}
+        toCheck={counts.needsReview}
+        medicines={medicineCount}
+        apple={apple.offered ? { connected: apple.connected, week: apple.week } : null}
+        onReports={() => go(VAULT_ENABLED ? '/(tabs)/documents' : '/documents')}
+        onMedicines={() => go('/medications')}
+        onAppleHealth={() => go('/connected')}
+      />
 
       {autoRead.showConsent ? (
         <AiConsentCard title={autoRead.waitingForConsent > 1 ? 'Read your reports for you?' : undefined} onAllow={autoRead.allow} onDecline={autoRead.decline} />

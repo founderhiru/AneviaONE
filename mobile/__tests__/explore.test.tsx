@@ -96,22 +96,12 @@ describe('Welcome entry points', () => {
     expect(router.push).toHaveBeenCalledWith('/(auth)/login?method=apple');
   });
 
-  it('offers the sample history as a quiet "Skip", never as a guest login', async () => {
+  it('no longer offers a Skip on sign-in; the sample history is not linked from there', async () => {
     await renderWithAuth(<WelcomeScreen />);
-    const skip = screen.getByTestId('explore-cta');
-    expect(screen.getByText('Skip')).toBeTruthy();
-    expect(skip.props.accessibilityHint).toBe('Opens a sample health history. No sign-in needed.');
-    expect(screen.queryByText(/guest/i)).toBeNull();
-    expect(screen.queryByText(`Explore ${BRAND.wordmark}`)).toBeNull();
+    expect(screen.queryByTestId('explore-cta')).toBeNull();
+    expect(screen.queryByText('Skip')).toBeNull();
   });
 
-  it('opens Explore without signing in', async () => {
-    await renderWithAuth(<WelcomeScreen />);
-    const spies = spyOnBackends();
-    await fireEvent.press(screen.getByTestId('explore-cta'));
-    expect(router.push).toHaveBeenCalledWith('/explore');
-    spies.forEach((spy) => expect(spy).not.toHaveBeenCalled());
-  });
 
   it('shows the AneviaONE wordmark and the connected-history story', async () => {
     await renderWithAuth(<WelcomeScreen />);
