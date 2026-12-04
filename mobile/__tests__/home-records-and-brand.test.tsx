@@ -26,6 +26,9 @@ import { documentsService } from '../services/documents/documentsService';
 import type { StoredDocument } from '../types';
 import { renderWithAuth, renderWithProviders } from './testUtils';
 
+jest.mock('../config/signInFlag', () => ({ PHONE_SIGN_IN_ENABLED: true }));
+
+
 jest.mock('../services/supabaseClient', () => ({
   // An account with no records: health-memory returns an empty snapshot.
   getSupabaseClient: jest.fn(() => {

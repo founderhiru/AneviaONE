@@ -24,6 +24,9 @@ import { monthYear, summarizeHome, visibleYears } from '../services/health/homeS
 import type { HealthEvent, Medication, StoredDocument, Trend } from '../types';
 import { renderWithAuth } from './testUtils';
 
+jest.mock('../config/signInFlag', () => ({ PHONE_SIGN_IN_ENABLED: true }));
+
+
 jest.mock('../services/supabaseClient', () => ({ getSupabaseClient: jest.fn(), isSupabaseConfigured: true }));
 jest.mock('../services/health/healthService', () => {
   const actual = jest.requireActual('../services/health/healthService');
