@@ -11,6 +11,9 @@ import { ADAPTERS, INTEGRATIONS, byGroup } from '../services/connected/integrati
 import { documentsService } from '../services/documents/documentsService';
 import { renderWithAuth } from './testUtils';
 
+// These tests cover the Platforms section, which is parked for beta. Turn it on for this file only.
+jest.mock('../config/connectedFlag', () => ({ ...jest.requireActual('../config/connectedFlag'), HEALTH_PLATFORMS_VISIBLE: true }));
+
 describe('integration registry — honesty', () => {
   it('has no adapters yet, so no platform, wearable or future source can be live', () => {
     expect(ADAPTERS).toHaveLength(0);
