@@ -26,8 +26,11 @@ export function AppleHealthCard({ state, ownRecord, personName }: { state: Apple
   const metrics: { key: string; label: string; value: string | null; note?: string }[] = week
     ? [
         { key: 'steps', label: 'Steps', value: week.averageSteps === null ? null : week.averageSteps.toLocaleString('en-IN'), note: 'a day' },
+        { key: 'distance', label: 'Walking and running', value: week.averageDistanceKm === null ? null : `${week.averageDistanceKm} km`, note: 'a day' },
+        { key: 'energy', label: 'Active energy', value: week.averageActiveEnergyKcal === null ? null : `${week.averageActiveEnergyKcal.toLocaleString('en-IN')} kcal`, note: 'a day' },
         { key: 'sleep', label: 'Sleep', value: formatSleep(week.averageSleepMinutes), note: 'a night' },
-        { key: 'heart', label: 'Resting heart rate', value: week.restingHeartRate === null ? null : `${week.restingHeartRate}`, note: 'beats a minute' },
+        { key: 'heart', label: 'Heart rate', value: week.averageHeartRate === null ? null : `${week.averageHeartRate}`, note: 'beats a minute, average' },
+        { key: 'heart-rest', label: 'Resting heart rate', value: week.restingHeartRate === null ? null : `${week.restingHeartRate}`, note: 'beats a minute' },
         { key: 'workouts', label: 'Workouts', value: `${week.workouts}`, note: 'this week' },
       ]
     : [];

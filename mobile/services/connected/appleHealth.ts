@@ -6,7 +6,8 @@ import type { SourceAdapter } from './integrations';
 /**
  * Apple Health (HealthKit), phase 1: READ-ONLY, ON THIS IPHONE ONLY.
  *
- *  - Reads four things for the last 7 days: steps, sleep, resting heart rate, workouts.
+ *  - Reads seven things for the last 7 days: steps, walking and running distance, active energy,
+ *    heart rate, resting heart rate, sleep and workouts.
  *  - Nothing read here is uploaded to AneviaONE, stored on a server or sent to an AI provider.
  *    It is shown on screen and kept in memory only.
  *  - It belongs to the person whose iPhone this is: the signed-in account's own record. It is
@@ -33,13 +34,16 @@ export type HealthKitModule = {
 
 export const APPLE_HEALTH_READ_TYPES = [
   'HKQuantityTypeIdentifierStepCount',
+  'HKQuantityTypeIdentifierDistanceWalkingRunning',
+  'HKQuantityTypeIdentifierActiveEnergyBurned',
+  'HKQuantityTypeIdentifierHeartRate',
   'HKQuantityTypeIdentifierRestingHeartRate',
   'HKCategoryTypeIdentifierSleepAnalysis',
   'HKWorkoutTypeIdentifier',
 ] as const;
 
 /** What each permission is, in the words shown before Apple's own sheet. */
-export const APPLE_HEALTH_READS = ['Steps', 'Sleep', 'Resting heart rate', 'Workouts'] as const;
+export const APPLE_HEALTH_READS = ['Steps', 'Walking and running distance', 'Active energy', 'Heart rate', 'Resting heart rate', 'Sleep', 'Workouts'] as const;
 
 let cached: HealthKitModule | null | undefined;
 export function loadHealthKit(): HealthKitModule | null {
@@ -107,6 +111,12 @@ export async function disconnectAppleHealth(): Promise<void> {
 export type AppleHealthWeek = {
   /** Mean of the days that have a step count; null when there are none. */
   averageSteps: number | null;
+  /** Mean walking and running distance per day with data, in kilometres; null when none. */
+  averageDistanceKm: number | null;
+  /** Mean active energy per day with data, in kilocalories; null when none. */
+  averageActiveEnergyKcal: number | null;
+  /** Mean heart rate over the week in beats per minute; null when not recorded. */
+  averageHeartRate: number | null;
   /** Mean sleep per night that has sleep recorded, in minutes; null when there is none. */
   averageSleepMinutes: number | null;
   /** Mean resting heart rate over the week in beats per minute; null when not recorded. */
@@ -155,23 +165,41 @@ export async function readAppleHealthWeek(now = new Date()): Promise<AppleHealth
   const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
   const options: DateFilter = { filter: { date: { startDate: start, endDate: now } } };
 
-  const [steps, heart, sleep, workouts] = await Promise.all([
-    hk.queryStatisticsCollectionForQuantity('HKQuantityTypeIdentifierStepCount', ['cumulativeSum'], start, { day: 1 }, options).catch(() => [] as readonly Stats[]),
+  const daily = (id: string, unit: 'cumulativeSum' | 'discreteAverage') =>
+    hk.queryStatisticsCollectionForQuantity(id, [unit], start, { day: 1 }, options).catch(() => [] as readonly Stats[]);
+
+  const [steps, distance, energy, heartAvg, heart, sleep, workouts] = await Promise.all([
+    daily('HKQuantityTypeIdentifierStepCount', 'cumulativeSum'),
+    daily('HKQuantityTypeIdentifierDistanceWalkingRunning', 'cumulativeSum'),
+    daily('HKQuantityTypeIdentifierActiveEnergyBurned', 'cumulativeSum'),
+    hk.queryStatisticsForQuantity('HKQuantityTypeIdentifierHeartRate', ['discreteAverage'], options).catch(() => ({}) as Stats),
     hk.queryStatisticsForQuantity('HKQuantityTypeIdentifierRestingHeartRate', ['discreteAverage'], options).catch(() => ({}) as Stats),
     hk.queryCategorySamples('HKCategoryTypeIdentifierSleepAnalysis', { ...options, limit: 0 }).catch(() => []),
     hk.queryWorkoutSamples({ ...options, limit: 0 }).catch(() => []),
   ]);
 
-  const stepDays = steps.map((d) => d.sumQuantity?.quantity).filter((n): n is number => typeof n === 'number' && n > 0);
+  const positive = (rows: readonly Stats[], pick: (d: Stats) => Quantity | undefined, unit: string) =>
+    rows
+      .map((d) => pick(d))
+      .filter((q): q is Quantity => !!q && q.unit === unit && Number.isFinite(q.quantity) && q.quantity > 0)
+      .map((q) => q.quantity);
+
+  const stepDays = positive(steps, (d) => d.sumQuantity, 'count');
+  const distanceKm = positive(distance, (d) => d.sumQuantity, 'm').map((m) => m / 1000);
+  const energyKcal = positive(energy, (d) => d.sumQuantity, 'kcal');
   const nights = [...sleepMinutesByNight(sleep).values()].filter((m) => m > 0);
-  const hr = heart.averageQuantity;
-  // Only a beats-per-minute value is shown as one; any other unit is left out, never converted by guess.
-  const restingHeartRate = hr && hr.unit === 'count/min' && Number.isFinite(hr.quantity) ? Math.round(hr.quantity) : null;
+  // Only values in the expected unit are shown; anything else is left out, never converted by guess.
+  const beats = (s: Stats | undefined) => (s?.averageQuantity && s.averageQuantity.unit === 'count/min' && Number.isFinite(s.averageQuantity.quantity) ? Math.round(s.averageQuantity.quantity) : null);
+  const restingHeartRate = beats(heart);
+  const averageHeartRate = beats(heartAvg);
   const avgSteps = mean(stepDays);
   const avgSleep = mean(nights);
 
   return {
     averageSteps: avgSteps === null ? null : Math.round(avgSteps),
+    averageDistanceKm: mean(distanceKm) === null ? null : Math.round(mean(distanceKm)! * 10) / 10,
+    averageActiveEnergyKcal: mean(energyKcal) === null ? null : Math.round(mean(energyKcal)!),
+    averageHeartRate,
     averageSleepMinutes: avgSleep === null ? null : Math.round(avgSleep),
     restingHeartRate,
     workouts: workouts.length,

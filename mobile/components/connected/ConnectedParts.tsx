@@ -87,24 +87,6 @@ export function SourceCard({ item, onOpen }: { item: Integration; onOpen?: (rout
   );
 }
 
-/** A compact tile for the wearables grid. */
-export function WearableTile({ item }: { item: Integration }) {
-  const theme = useTheme();
-  return (
-    <View
-      testID={`source-${item.id}`}
-      accessible
-      accessibilityLabel={`${item.name}. ${viaText(item) ?? ''}. ${STATUS_LABEL[item.status]}`}
-      style={{ width: '48.5%', gap: 6, padding: theme.spacing.sm, borderRadius: theme.radius.lg, borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.surface }}
-    >
-      <IconTile icon={item.icon} />
-      <Text style={[theme.typography.labelLarge, { color: theme.colors.textPrimary }]}>{item.name}</Text>
-      <Text style={[theme.typography.bodySmall, { color: theme.colors.textTertiary }]}>{viaText(item) ?? ''}</Text>
-      <SourceStatusBadge status={item.status} />
-    </View>
-  );
-}
-
 export function ActionButton({ label, onPress, primary, testID, icon }: { label: string; onPress: () => void; primary?: boolean; testID?: string; icon?: keyof typeof Ionicons.glyphMap }) {
   const theme = useTheme();
   return (

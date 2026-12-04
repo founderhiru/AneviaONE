@@ -4,12 +4,11 @@
  * Honesty rules, enforced by tests:
  *  - A source is `available` or `connected` ONLY if something real backs it: an adapter that is
  *    registered in `ADAPTERS` (none yet), or, for medical records, the existing upload flow.
- *  - Wearables never claim a direct connection. They reach AneviaONE, when they do, through a
- *    health platform (Apple Health / Health Connect).
+ *  - Wearables are not listed. Their data, when it arrives, comes through a health platform.
  *  - Nothing here holds credentials, tokens or API keys.
  */
 
-export type SourceGroup = 'platform' | 'wearable' | 'records' | 'future';
+export type SourceGroup = 'platform' | 'records' | 'future';
 /** coming_soon = not built; available = can be used now; connected = in use now. */
 export type SourceStatus = 'coming_soon' | 'available' | 'connected';
 /** direct = AneviaONE talks to the source; via_platform = data arrives through a health platform;
@@ -66,12 +65,6 @@ export const INTEGRATIONS: Integration[] = [
     dataTypes: ['Steps and activity', 'Sleep', 'Heart rate', 'Workouts'],
     note: 'Android only. You choose each data type; AneviaONE reads only what you allow.',
   },
-  // — Wearables: never direct; through a health platform —
-  { id: 'apple_watch', name: 'Apple Watch', group: 'wearable', icon: 'watch-outline', status: 'coming_soon', path: 'via_platform', via: ['apple_health'], summary: 'Its data reaches AneviaONE through Apple Health.', dataTypes: ['Activity', 'Heart rate', 'Sleep'] },
-  { id: 'fitbit', name: 'Fitbit', group: 'wearable', icon: 'pulse-outline', status: 'coming_soon', path: 'via_platform', via: ['health_connect'], summary: 'On Android, its data can reach AneviaONE through Health Connect.', dataTypes: ['Activity', 'Heart rate', 'Sleep'] },
-  { id: 'garmin', name: 'Garmin', group: 'wearable', icon: 'barbell-outline', status: 'coming_soon', path: 'via_platform', via: ['apple_health', 'health_connect'], summary: 'May share through Apple Health or Health Connect, depending on the Garmin app.', dataTypes: ['Activity', 'Workouts', 'Sleep'] },
-  { id: 'oura', name: 'Oura', group: 'wearable', icon: 'moon-outline', status: 'coming_soon', path: 'via_platform', via: ['apple_health', 'health_connect'], summary: 'May share through Apple Health or Health Connect, depending on the Oura app.', dataTypes: ['Sleep', 'Readiness', 'Heart rate'] },
-  { id: 'whoop', name: 'WHOOP', group: 'wearable', icon: 'heart-circle-outline', status: 'coming_soon', path: 'via_platform', via: ['apple_health', 'health_connect'], summary: 'May share through Apple Health or Health Connect, depending on the WHOOP app.', dataTypes: ['Recovery', 'Sleep', 'Strain'] },
   // — Medical records: live through the existing upload —
   { id: 'lab_reports', name: 'Blood tests and lab reports', group: 'records', icon: 'flask-outline', status: 'available', path: 'upload', summary: 'Upload a PDF, photo or scan. AneviaONE reads the results into your Health Memory.', dataTypes: ['Test results', 'Dates', 'Reference ranges'], route: '/add' },
   { id: 'prescriptions', name: 'Prescriptions', group: 'records', icon: 'medkit-outline', status: 'available', path: 'upload', summary: 'Upload a PDF or photo. AneviaONE reads each medicine, dose and schedule exactly as written.', dataTypes: ['Medicines', 'Dose and schedule', 'Prescribing Doctor'], route: '/add', note: 'Printed prescriptions read best. Handwritten ones are often held for you to check.' },
@@ -87,7 +80,7 @@ export const INTEGRATIONS: Integration[] = [
  * real on a device that can run it. The first one, Apple Health (services/connected/appleHealth.ts),
  * is offered at run time only when the build asks for it (EXPO_PUBLIC_APPLE_HEALTH=on) and the
  * iPhone supports it; otherwise Apple Health stays `coming_soon` as listed above. Everything
- * else in the `platform` and `wearable` groups has no adapter and can only be `coming_soon`.
+ * else in the `platform` group has no adapter and can only be `coming_soon`.
  */
 export interface SourceAdapter {
   id: string;

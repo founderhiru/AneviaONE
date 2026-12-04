@@ -7,7 +7,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { router, useFocusEffect } from 'expo-router';
 
 import ConnectedHealthScreen from '../app/connected/index';
-import { ADAPTERS, INTEGRATIONS, byGroup, viaText } from '../services/connected/integrations';
+import { ADAPTERS, INTEGRATIONS, byGroup } from '../services/connected/integrations';
 import { documentsService } from '../services/documents/documentsService';
 import { renderWithAuth } from './testUtils';
 
@@ -25,14 +25,9 @@ describe('integration registry — honesty', () => {
     }
   });
 
-  it('never shows a wearable as a direct connection; each goes through a health platform', () => {
-    const wearables = byGroup('wearable').map((i) => i.name);
-    expect(wearables).toEqual(['Apple Watch', 'Fitbit', 'Garmin', 'Oura', 'WHOOP']);
-    for (const w of byGroup('wearable')) {
-      expect(w.path).toBe('via_platform');
-      expect(w.via?.length).toBeGreaterThan(0);
-      expect(viaText(w)).toMatch(/^Through /);
-    }
+  it('lists no wearables: they are removed from Connected Health', () => {
+    expect(INTEGRATIONS.some((i) => (i.group as string) === 'wearable')).toBe(false);
+    expect(INTEGRATIONS.map((i) => i.name)).not.toEqual(expect.arrayContaining(['Apple Watch', 'Fitbit', 'Garmin', 'Oura', 'WHOOP']));
   });
 
   it('mentions eligibility for ABDM and holds no keys or tokens', () => {
@@ -87,14 +82,12 @@ describe('ConnectedHealthScreen', () => {
     expect(router.push).toHaveBeenCalledWith('/documents');
   });
 
-  it('platforms are Coming soon with no press target; wearables explain they are not direct', async () => {
+  it('has no wearables section and no wearables tab', async () => {
     await renderWithAuth(<ConnectedHealthScreen />);
     expect(screen.getByTestId('source-apple_health')).toBeTruthy();
-    expect(screen.getAllByText('Coming soon').length).toBeGreaterThanOrEqual(2);
-    await fireEvent.press(screen.getByTestId('connect-seg-wearable'));
-    expect(screen.getByTestId('wearables-explainer').props.children).toMatch(/don’t connect to AneviaONE directly/);
-    for (const name of ['Apple Watch', 'Fitbit', 'Garmin', 'Oura', 'WHOOP']) expect(screen.getByText(name)).toBeTruthy();
-    expect(screen.getByText('Through Apple Health')).toBeTruthy();
+    expect(screen.queryByTestId('connect-seg-wearable')).toBeNull();
+    expect(screen.queryByText('Fitbit')).toBeNull();
+    expect(screen.queryByText('WHOOP')).toBeNull();
   });
 
   it('the Records panel opens the existing add flow only for what is available', async () => {
