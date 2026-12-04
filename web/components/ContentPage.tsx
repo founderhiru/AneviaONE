@@ -225,7 +225,7 @@ function BlockView({ block }: { block: Block }) {
                   {LINKS.contactEmail}
                 </a>
               ) : (
-                <p className="contact__soon">Contact details will be published here soon.</p>
+                <p className="contact__soon">Contact us through this website.</p>
               )}
               <p className="fine">
                 Questions, feedback, press or partnerships. Please do not email health records or other personal health
@@ -251,7 +251,6 @@ export function ClosingCta({ kind }: { kind: 'download' | 'contact' | 'none' }) 
               </h2>
               <p className="page-cta__label">{PRIMARY_CTA.label}</p>
               <StoreButtons tone="light" className="page-cta__stores" />
-              {!LINKS.appStore && !LINKS.googlePlay ? <p className="fine">App store links will appear here when the app is released.</p> : null}
             </>
           ) : (
             <>

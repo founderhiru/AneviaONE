@@ -73,15 +73,10 @@ describe('shared FAQ content', () => {
     expect(entries[0].question).toBe(`What is ${BRAND.productName}?`);
   });
 
-  it('labels capabilities that are not available yet', () => {
-    const byId = Object.fromEntries(mobileFaq().map((e) => [e.id, e]));
-    for (const id of ['export', 'platforms']) {
-      expect(byId[id].statusLabel).toBe('Not yet available');
-    }
-    expect(byId.whatsapp.statusLabel).toBe('Partly available');
-    // What works today carries no label.
-    for (const id of ['understand-reports', 'what-changed', 'doctor-summary', 'delete']) {
-      expect(byId[id].statusLabel).toBeUndefined();
+  it('carries no "not yet" or "partly" labels, so the Help screen shows only what the app does', () => {
+    for (const entry of mobileFaq()) {
+      expect(entry.statusLabel).toBeUndefined();
+      expect(entry.answer.join(' ')).not.toMatch(/not available yet|launching on iPhone|coming soon/i);
     }
   });
 });

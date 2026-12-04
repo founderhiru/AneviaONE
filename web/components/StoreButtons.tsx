@@ -37,6 +37,9 @@ const STORES: Store[] = [
 ];
 
 export function StoreButtons({ tone = 'dark', className = '' }: { tone?: 'dark' | 'light'; className?: string }) {
+  // No placeholder badges: until a store link is published, nothing is shown.
+  if (!STORES.some((s) => s.href)) return null;
+
   return (
     <div className={`stores stores--${tone} ${className}`.trim()}>
       {STORES.map((s) =>

@@ -92,6 +92,20 @@ export const PAGES: Record<string, PageDef> = {
       },
       {
         type: 'rows',
+        id: 'personal-documents',
+        eyebrow: 'Personal documents',
+        title: 'Your health documents, in one private place.',
+        intro: `Most health information is scattered across hospital portals, lab emails, chats and paper files. ${BRAND.name} brings your documents together so the history you need is one tap away.`,
+        items: [
+          { title: 'Why it matters', text: 'Looking back over years means searching many places. With every document in one place, you see the whole picture, not the last report you happened to find.' },
+          { title: 'Originals kept as evidence', text: 'Each PDF, photo or scan is stored unchanged in private storage, so you can always go back to the source.' },
+          { title: 'Documents become history', text: 'With your permission, the app reads each report and adds its results to your timeline, with the page each result came from.' },
+          { title: 'Add from anywhere', text: 'Add a file in the app, or open a report in WhatsApp, Gmail or Files, tap Share and choose the app. Files up to 20 MB.' },
+          { title: 'Private to you', text: 'Your documents are visible only to your account and to people you have approved. Your files are stored in India.' },
+        ],
+      },
+      {
+        type: 'rows',
         id: 'use-cases',
         eyebrow: 'Use cases',
         title: 'Built for real moments.',
@@ -99,7 +113,7 @@ export const PAGES: Record<string, PageDef> = {
           { title: 'Understand your own history', text: 'See how a measure you care about has moved across years, in one place, without digging through folders and chats.' },
           { title: 'Make sense of a new report', text: 'See a new result next to the ones that came before it, with the range printed on the report.' },
           { title: 'Prepare for an appointment', text: 'Open For Doctor before a visit. Show the summary on your phone, or send it as a PDF, so the conversation starts from the full picture.' },
-          { title: 'Keep family records (planned)', text: 'Family health — parents, children and dependents in one place — is planned. It is not available yet.' },
+          { title: 'Keep family records', text: 'Add a parent, child or relative you look after, and keep their reports in their own records, separate from yours.' },
         ],
       },
       {
@@ -252,9 +266,21 @@ export const PAGES: Record<string, PageDef> = {
         columns: 2,
         items: [
           { icon: 'shield', tone: 'blue', title: 'Your records are yours', text: 'Each account can only see its own records. The database is built to deny access by default and allow it back only for the account that owns the data.' },
-          { icon: 'evidence', tone: 'lavender', title: 'Transparent AI', text: 'Reading your reports uses a third-party AI service. Report text, or for scans the document itself, is only sent when you have allowed AI processing, and you can switch that off in the app. Your name, email, phone number and date of birth are not sent, but personal details printed inside a report are not removed. What a report says is shown with its source linked, so you can check it. AI can be wrong.' },
+          { icon: 'evidence', tone: 'lavender', title: 'Transparent AI', text: 'Reading your reports uses Claude, an AI service from Anthropic. Report pages are sent to it only when you have allowed report reading, and you can switch that off in the app. Your name, email, phone number and date of birth are not sent, but personal details printed inside a report are not removed. What a report says is shown with its source linked, so you can check it. AI can be wrong.' },
           { icon: 'users', tone: 'cream', title: 'Sharing is your choice', text: 'The app does not share your records with anyone. The For Doctor summary is only shown or sent when you tap to do so, and sharing with a Doctor or anyone else is never the default.' },
           { icon: 'whatsapp', tone: 'mint', title: 'WhatsApp is a doorway, not a vault', text: `You can share a report PDF from WhatsApp into the app. Your health history lives in ${BRAND.name}, not in WhatsApp, and the app does not send health details through WhatsApp.` },
+        ],
+      },
+      {
+        type: 'cards',
+        id: 'data-location',
+        eyebrow: 'Where your data is',
+        title: 'Stored in India, visible only to you.',
+        columns: 3,
+        items: [
+          { icon: 'shield', tone: 'blue', title: 'Stored in India', text: 'Your account, reports and files are stored in the Mumbai (ap-south-1) region of India.' },
+          { icon: 'users', tone: 'teal', title: 'Personal-level access', text: 'Access is set for each person. Your records are visible to your account and to anyone you have approved, and you can remove that access at any time.' },
+          { icon: 'compass', tone: 'lavender', title: 'Your rights', text: 'You can open, correct and delete reports, or delete your whole account, from the app. To ask about your data, email help@aneviaone.com.' },
         ],
       },
       {
@@ -265,7 +291,7 @@ export const PAGES: Record<string, PageDef> = {
         intro: 'The app’s Privacy & Security screen shows these controls.',
         columns: 3,
         items: [
-          { icon: 'file', tone: 'blue', title: 'Access', text: 'See and open the reports you have added, and send a PDF summary from For Doctor. Downloading a copy of everything is not available yet.' },
+          { icon: 'file', tone: 'blue', title: 'Access', text: 'See and open the reports you have added, and send a PDF summary from For Doctor. You can open and share each original report at any time.' },
           { icon: 'sliders', tone: 'teal', title: 'Share', text: 'You choose when to show or send your For Doctor summary. The app does not share your records with other people on its own.' },
           { icon: 'lock', tone: 'lavender', title: 'Delete', text: 'Delete a report to remove its original file and the information read from it. Delete your whole account to permanently remove your account, reports, files and results.' },
         ],
@@ -292,6 +318,7 @@ export const PAGES: Record<string, PageDef> = {
           { icon: 'lock', tone: 'blue', title: 'Access limited to your account', text: 'Database rules deny access by default and only allow an account to read and write its own records.' },
           { icon: 'file', tone: 'teal', title: 'Private document storage', text: 'Uploaded documents go to private storage. They are not publicly reachable.' },
           { icon: 'shield', tone: 'lavender', title: 'No server credentials in the app', text: 'The app does not contain server credentials. Server-side processing, such as reading reports, runs on our servers with credentials the app never holds.' },
+          { icon: 'lock', tone: 'mint', title: 'Encrypted connections', text: 'The app connects to our servers over HTTPS, so your data is encrypted while it travels between your phone and our servers.' },
           { icon: 'evidence', tone: 'cream', title: 'Originals stay as evidence', text: 'Your original documents are stored unchanged and cannot be overwritten. Information read from a report stays linked to the page it came from.' },
         ],
       },
@@ -410,10 +437,10 @@ export const PAGES: Record<string, PageDef> = {
         type: 'notice',
         id: 'availability',
         tone: 'info',
-        title: STORES_LIVE ? 'Available in the app stores' : 'Coming to the App Store and Google Play',
+        title: STORES_LIVE ? 'Available in the app stores' : 'Get the app',
         text: STORES_LIVE
           ? `Download ${BRAND.name} from the App Store or Google Play using the links below.`
-          : `${BRAND.name} is launching on iPhone first, with Android to follow. The official App Store and Google Play links will appear on this page as soon as they are live.`,
+          : `Download ${BRAND.name} from the App Store on iPhone. It is also built for Android, and the Google Play link is added here when the app is published there.`,
       },
       {
         type: 'rows',
@@ -449,7 +476,7 @@ export const PAGES: Record<string, PageDef> = {
           { icon: 'sparkle', tone: 'lavender', title: 'Keep fact and explanation apart', text: 'What your record says is shown with its source, separate from anything else.' },
           { icon: 'shield', tone: 'cream', title: 'Help you understand — never diagnose', text: `${BRAND.name} explains and compares. It does not diagnose, treat or replace your Doctor.` },
           { icon: 'lightbulb', tone: 'mint', title: 'Be honest about uncertainty', text: 'AI can be wrong. When something is unclear, the right answer is to say so.' },
-          { icon: 'sliders', tone: 'blue', title: 'You stay in control', text: 'You decide what to add, and you can switch report reading off in the app. You can delete a report or your whole account, and you choose when to show or send your Doctor summary. Downloading a copy of all your data is not available yet.' },
+          { icon: 'sliders', tone: 'blue', title: 'You stay in control', text: 'You decide what to add, and you can switch report reading off in the app. You can delete a report or your whole account, and you choose when to show or send your Doctor summary. You can open and share each original report at any time.' },
           { icon: 'compass', tone: 'teal', title: 'Say what’s real', text: 'We say what the app does and what it doesn’t. We don’t claim protections or capabilities we can’t back up.' },
         ],
       },
