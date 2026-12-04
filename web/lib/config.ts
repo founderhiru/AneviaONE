@@ -45,6 +45,8 @@ export const LINKS = {
   demoVideo: clean(process.env.NEXT_PUBLIC_DEMO_VIDEO_URL),
   // The help inbox. Override with NEXT_PUBLIC_CONTACT_EMAIL if it ever changes.
   contactEmail: clean(process.env.NEXT_PUBLIC_CONTACT_EMAIL) ?? 'help@aneviaone.com',
+  // WhatsApp Business number, international format (e.g. 919999999999). Empty = the WhatsApp link stays hidden.
+  whatsappNumber: clean(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER),
 } as const;
 
 /**
