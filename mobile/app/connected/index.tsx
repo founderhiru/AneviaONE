@@ -13,10 +13,11 @@ import { usePeople } from '../../hooks/usePeople';
 import { isOwnRecord } from '../../services/people/peopleService';
 import { formatAdded, getRecordsSummary, type RecordsSummary } from '../../services/connected/connectedService';
 import { byGroup, STATUS_LABEL, type Integration, type SourceGroup } from '../../services/connected/integrations';
+import { HEALTH_PLATFORMS_VISIBLE } from '../../config/connectedFlag';
 
 type Panel = SourceGroup;
 const PANELS: { key: Panel; label: string }[] = [
-  { key: 'platform', label: 'Platforms' },
+  ...(HEALTH_PLATFORMS_VISIBLE ? [{ key: 'platform' as Panel, label: 'Platforms' }] : []),
   { key: 'records', label: 'Records' },
   { key: 'future', label: 'Future' },
 ];
@@ -38,7 +39,7 @@ const OUTPUTS: { title: string; detail: string; live: boolean }[] = [
 
 export default function ConnectedHealthScreen() {
   const theme = useTheme();
-  const [panel, setPanel] = useState<Panel>('platform');
+  const [panel, setPanel] = useState<Panel>(HEALTH_PLATFORMS_VISIBLE ? 'platform' : 'records');
   const [sheet, setSheet] = useState(false);
   const [records, setRecords] = useState<RecordsSummary | null>(null);
   const [recordsError, setRecordsError] = useState(false);
@@ -120,6 +121,7 @@ export default function ConnectedHealthScreen() {
             </View>
           </View>
         </Card>
+        {HEALTH_PLATFORMS_VISIBLE ? (
         <Text style={[theme.typography.bodySmall, { color: theme.colors.textTertiary }]} testID="devices-empty">
           {apple.offered
             ? apple.connected && ownRecord
@@ -127,6 +129,7 @@ export default function ConnectedHealthScreen() {
               : 'Apple Health can be connected below.'
             : 'No health platforms are connected yet. Health Connect is coming soon.'}
         </Text>
+        ) : null}
         <ActionButton label="Connect a source" onPress={() => setSheet(true)} primary icon="add" testID="connect-source" />
       </View>
 
@@ -216,9 +219,11 @@ export default function ConnectedHealthScreen() {
                 <Ionicons name="chevron-forward" size={18} color={theme.colors.textTertiary} />
               </Pressable>
             ))}
+          {HEALTH_PLATFORMS_VISIBLE ? (
           <Text style={[theme.typography.bodySmall, { color: theme.colors.textTertiary, marginTop: theme.spacing.xs }]} testID="sheet-coming">
             {apple.offered ? 'Apple Health is under Platforms on this page. Health Connect and lab partners are coming soon.' : 'Apple Health, Health Connect and lab partners are coming soon.'}
           </Text>
+          ) : null}
         </View>
       </BottomSheet>
     </ScreenContainer>

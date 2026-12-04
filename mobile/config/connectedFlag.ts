@@ -8,3 +8,9 @@ import { isDemoMode } from './appMode';
  * (`process.env.EXPO_PUBLIC_*` is referenced literally so Expo can inline it.)
  */
 export const CONNECTED_HEALTH_ENABLED: boolean = isDemoMode || process.env.EXPO_PUBLIC_CONNECTED_HEALTH === 'on';
+
+/**
+ * The "Platforms" section (Apple Health card, Health Connect, and the copy about them) is parked for beta.
+ * The code stays in place; flip this to true to bring it back.
+ */
+export const HEALTH_PLATFORMS_VISIBLE = false;
