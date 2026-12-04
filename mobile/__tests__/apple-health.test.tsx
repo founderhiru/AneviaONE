@@ -62,12 +62,12 @@ describe('reading', () => {
     expect(isAppleHealthSupported()).toBe(false);
   });
 
-  it('asks to read only the four types, and never to write', async () => {
+  it('asks to read only the seven types, and never to write', async () => {
     const kit = fakeKit();
     resetHealthKitForTests(kit);
     expect(await connectAppleHealth('user-1', NOW)).toBe(true);
     expect(kit.requestAuthorization).toHaveBeenCalledWith({ toRead: APPLE_HEALTH_READ_TYPES });
-    expect(APPLE_HEALTH_READ_TYPES).toHaveLength(4);
+    expect(APPLE_HEALTH_READ_TYPES).toHaveLength(7);
   });
 
   it('merges overlapping sleep from two devices and leaves out awake and in-bed time', () => {
@@ -117,7 +117,7 @@ const state = (over: Partial<AppleHealthState> = {}): AppleHealthState => ({ off
 
 describe('AppleHealthCard', () => {
   it('on a family member’s record there is nothing to connect and nothing shown', async () => {
-    const s = state({ connected: true, week: { averageSteps: 7000, averageSleepMinutes: 390, restingHeartRate: 62, workouts: 3, daysWithSteps: 2, nightsWithSleep: 2, from: '', to: '', readAt: NOW.toISOString() } });
+    const s = state({ connected: true, week: { averageSteps: 7000, averageSleepMinutes: 390, restingHeartRate: 62, averageDistanceKm: 5.2, averageActiveEnergyKcal: 430, averageHeartRate: 71, workouts: 3, daysWithSteps: 2, nightsWithSleep: 2, from: '', to: '', readAt: NOW.toISOString() } });
     await renderWithProviders(<AppleHealthCard state={s} ownRecord={false} personName="Dad" />);
     expect(screen.getByTestId('apple-health-other-person')).toBeTruthy();
     expect(screen.queryByTestId('apple-health-connect')).toBeNull();
@@ -130,7 +130,7 @@ describe('AppleHealthCard', () => {
     await renderWithProviders(<AppleHealthCard state={s} ownRecord />);
     await fireEvent.press(screen.getByTestId('apple-health-connect'));
     expect(s.connect).not.toHaveBeenCalled();
-    expect(screen.getByText('Steps · Sleep · Resting heart rate · Workouts')).toBeTruthy();
+    expect(screen.getByText('Steps · Walking and running distance · Active energy · Heart rate · Resting heart rate · Sleep · Workouts')).toBeTruthy();
     expect(screen.getByText('It is not uploaded to AneviaONE and not stored on our servers.')).toBeTruthy();
     expect(screen.getByText('It is never sent to an AI provider.')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('apple-health-consent-continue'));
@@ -138,11 +138,11 @@ describe('AppleHealthCard', () => {
   });
 
   it('shows the week, says No data plainly, and disconnects only after a second tap', async () => {
-    const s = state({ connected: true, week: { averageSteps: 7000, averageSleepMinutes: null, restingHeartRate: 62, workouts: 0, daysWithSteps: 2, nightsWithSleep: 0, from: '', to: '', readAt: NOW.toISOString() } });
+    const s = state({ connected: true, week: { averageSteps: 7000, averageSleepMinutes: null, restingHeartRate: 62, averageDistanceKm: null, averageActiveEnergyKcal: null, averageHeartRate: null, workouts: 0, daysWithSteps: 2, nightsWithSleep: 0, from: '', to: '', readAt: NOW.toISOString() } });
     await renderWithProviders(<AppleHealthCard state={s} ownRecord />);
     expect(screen.getByText('Connected')).toBeTruthy();
     expect(screen.getByText('7,000')).toBeTruthy();
-    expect(screen.getByText('No data')).toBeTruthy();
+    expect(screen.getAllByText('No data').length).toBeGreaterThan(0);
     expect(screen.queryByText(/\b(low|high|normal|should)\b/i)).toBeNull();
     await fireEvent.press(screen.getByTestId('apple-health-disconnect'));
     expect(s.disconnect).not.toHaveBeenCalled();

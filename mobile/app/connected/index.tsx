@@ -5,7 +5,7 @@ import { router, useFocusEffect } from 'expo-router';
 
 import { BottomSheet, Card, ScreenContainer, ScreenHeader, StatusBadge } from '../../components';
 import { AppleHealthCard } from '../../components/connected/AppleHealthCard';
-import { ActionButton, IconTile, Segments, SourceCard, SourceStatusBadge, WearableTile } from '../../components/connected/ConnectedParts';
+import { ActionButton, IconTile, Segments, SourceCard, SourceStatusBadge } from '../../components/connected/ConnectedParts';
 import { useTheme } from '../../design/theme';
 import { useAppleHealth } from '../../hooks/useAppleHealth';
 import { useAuth } from '../../hooks/useAuth';
@@ -17,7 +17,6 @@ import { byGroup, STATUS_LABEL, type Integration, type SourceGroup } from '../..
 type Panel = SourceGroup;
 const PANELS: { key: Panel; label: string }[] = [
   { key: 'platform', label: 'Platforms' },
-  { key: 'wearable', label: 'Wearables' },
   { key: 'records', label: 'Records' },
   { key: 'future', label: 'Future' },
 ];
@@ -124,9 +123,9 @@ export default function ConnectedHealthScreen() {
         <Text style={[theme.typography.bodySmall, { color: theme.colors.textTertiary }]} testID="devices-empty">
           {apple.offered
             ? apple.connected && ownRecord
-              ? 'Apple Health is connected on this iPhone. Health Connect and wearables are coming soon.'
-              : 'Apple Health can be connected below. Health Connect and wearables are coming soon.'
-            : 'No health platforms or devices are connected yet. Apple Health and Health Connect are coming soon.'}
+              ? 'Apple Health is connected on this iPhone.'
+              : 'Apple Health can be connected below.'
+            : 'No health platforms are connected yet. Health Connect is coming soon.'}
         </Text>
         <ActionButton label="Connect a source" onPress={() => setSheet(true)} primary icon="add" testID="connect-source" />
       </View>
@@ -135,25 +134,12 @@ export default function ConnectedHealthScreen() {
       <View style={{ gap: theme.spacing.sm }} testID="connected-connect">
         <Text style={[theme.typography.headingSmall, { color: theme.colors.textPrimary }]}>What you can bring in</Text>
         <Segments options={PANELS} value={panel} onChange={setPanel} testIDPrefix="connect-seg" />
-        {panel === 'wearable' ? (
-          <>
-            <Text style={[theme.typography.bodySmall, { color: theme.colors.textTertiary }]} testID="wearables-explainer">
-              Wearables don’t connect to AneviaONE directly. Once a health platform is connected, data your device app shares to it can reach AneviaONE.
-            </Text>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: theme.spacing.xs }}>
-              {items.map((i) => (
-                <WearableTile key={i.id} item={i} />
-              ))}
-            </View>
-          </>
-        ) : (
-          items.map((i) =>
-            i.id === 'apple_health' && apple.offered ? (
-              <AppleHealthCard key={i.id} state={apple} ownRecord={ownRecord} personName={active?.name} />
-            ) : (
-              <SourceCard key={i.id} item={i} onOpen={open} />
-            ),
-          )
+        {items.map((i) =>
+          i.id === 'apple_health' && apple.offered ? (
+            <AppleHealthCard key={i.id} state={apple} ownRecord={ownRecord} personName={active?.name} />
+          ) : (
+            <SourceCard key={i.id} item={i} onOpen={open} />
+          ),
         )}
       </View>
 
@@ -231,7 +217,7 @@ export default function ConnectedHealthScreen() {
               </Pressable>
             ))}
           <Text style={[theme.typography.bodySmall, { color: theme.colors.textTertiary, marginTop: theme.spacing.xs }]} testID="sheet-coming">
-            {apple.offered ? 'Apple Health is under Platforms on this page. Health Connect, wearables and lab partners are coming soon.' : 'Apple Health, Health Connect, wearables and lab partners are coming soon.'}
+            {apple.offered ? 'Apple Health is under Platforms on this page. Health Connect and lab partners are coming soon.' : 'Apple Health, Health Connect and lab partners are coming soon.'}
           </Text>
         </View>
       </BottomSheet>

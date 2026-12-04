@@ -64,23 +64,6 @@ export default function WelcomeScreen() {
         </Animated.View>
       </SafeAreaView>
 
-      {/* Skip: the quiet way past sign-in, top-right of the hero. */}
-      <Animated.View style={[styles.skip, { top: insets.top + 4 }, { opacity: entrance.hero.opacity }]}>
-        <Pressable
-          onPress={() => router.push('/explore')}
-          accessibilityRole="button"
-          accessibilityLabel="Skip"
-          accessibilityHint="Opens a sample health history. No sign-in needed."
-          testID="explore-cta"
-          hitSlop={10}
-          style={({ pressed }) => [styles.explore, { opacity: pressed ? 0.6 : 1 }]}
-        >
-          <Text style={styles.exploreLabel} maxFontSizeMultiplier={1.6}>
-            Skip
-          </Text>
-          <Ionicons name="arrow-forward" size={15} color={FOREST.textMuted} />
-        </Pressable>
-      </Animated.View>
 
       {/* Opened from elsewhere (e.g. Make it yours → Get started): Back returns there. */}
       {openedFrom && router.canGoBack() ? (
