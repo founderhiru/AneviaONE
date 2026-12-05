@@ -4,15 +4,15 @@ import { WORDMARK } from '@/lib/config';
 
 /**
  * Faithful HTML/CSS renderings of the app screens. They follow the
- * real app's structure (tabs: Home · Timeline · Health · For Doctor · Me; "From your
+ * real app's structure (tabs: Home · Health · Add · Documents · Me; "From your
  * records" evidence badge; the Health History Line motif) using sample data.
  */
 
-const TABS: { id: string; label: string; icon: IconName }[] = [
+const TABS: { id: string; label: string; icon: IconName | null }[] = [
   { id: 'home', label: 'Home', icon: 'overview' },
-  { id: 'timeline', label: 'Timeline', icon: 'clock' },
   { id: 'health', label: 'Health', icon: 'pulse' },
-  { id: 'doctor', label: 'For Doctor', icon: 'chat' },
+  { id: 'add', label: 'Add', icon: null },
+  { id: 'documents', label: 'Documents', icon: 'file' },
   { id: 'me', label: 'Me', icon: 'users' },
 ];
 
@@ -20,15 +20,15 @@ function TabBar({ active }: { active: string }) {
   return (
     <div className="tabbar">
       {TABS.map((t) => (
-        <span key={t.id} className={`tabbar__item${t.id === active ? ' is-active' : ''}${t.id === 'doctor' ? ' tabbar__item--doctor' : ''}`}>
-          {t.id === 'doctor' ? (
+        <span key={t.id} className={`tabbar__item${t.id === active ? ' is-active' : ''}${t.id === 'add' ? ' tabbar__item--add' : ''}`}>
+          {t.id === 'add' ? (
             <span className="tabbar__badge" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
                 <path d="M12 5v14M5 12h14" />
               </svg>
             </span>
           ) : (
-            <Icon name={t.icon} size={18} />
+            t.icon ? <Icon name={t.icon} size={18} /> : null
           )}
           <span>{t.label}</span>
         </span>
@@ -198,7 +198,7 @@ export function DocumentsScreen() {
           ))}
         </ul>
       </div>
-      <TabBar active="home" />
+      <TabBar active="documents" />
     </div>
   );
 }
@@ -220,7 +220,7 @@ export function TimelineScreen() {
           </div>
         ))}
       </div>
-      <TabBar active="timeline" />
+      <TabBar active="health" />
     </div>
   );
 }
@@ -370,7 +370,7 @@ export function DoctorScreen() {
         </div>
         <p className="docm__link">See all results</p>
       </div>
-      <TabBar active="doctor" />
+      <TabBar active="" />
     </div>
   );
 }

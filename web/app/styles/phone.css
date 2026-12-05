@@ -253,7 +253,7 @@
 .dash .badge--brand { background: var(--d-accent-bg); color: var(--d-accent); }
 
 /* For Doctor tab: raised red badge with a white plus */
-.tabbar__item--doctor { color: var(--ink-500); }
+.tabbar__item--add { color: var(--ink-500); }
 .tabbar__badge { display: grid; place-items: center; width: 2.5em; height: 2.5em; margin-top: -1.1em; border-radius: 0.8em; background: #b0483f; color: #fff; box-shadow: 0 0.25em 0.6em rgba(0, 0, 0, 0.22); }
 .tabbar__badge svg { width: 1.5em; height: 1.5em; }
 
